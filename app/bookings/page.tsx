@@ -59,7 +59,7 @@ const Bookings = async () => {
       <div className='space-y-3 p-5'>
         <h1 className='text-xl font-bold'>Agendamentos</h1>
 
-        <SectionName title='Configrmados' />
+        <SectionName title='Confirmados' />
 
         {confirmedBookings.map(booking => (
           <BookingItem key={booking.id} booking={booking} />
