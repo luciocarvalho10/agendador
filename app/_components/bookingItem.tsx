@@ -6,6 +6,7 @@ import { Prisma } from '@/prisma/generated/prisma/client';
 
 import servicePriceDecimalToNumber from '../_lib/servicePriceDecimalToNumber';
 import BookingSheet from './bookingSheet';
+import PhoneItem from './phoneItem';
 import { Avatar, AvatarImage } from './ui/avatar';
 import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
@@ -42,7 +43,7 @@ const BookingItem = async ({ booking }: BookingItemProps) => {
   return (
     <Sheet>
       <SheetTrigger className='w-full'>
-        <Card className='min-w-[90%]'>
+        <Card>
           <CardContent className='flex justify-between'>
             <div className='flex flex-col gap-2 py-5'>
               <Badge
@@ -100,6 +101,48 @@ const BookingItem = async ({ booking }: BookingItemProps) => {
             variant={isConfirmed ? 'default' : 'secondary'}>
             {isConfirmed ? 'Confirmado' : 'Finalizado'}
           </Badge>
+
+          <Card className='mt-3 mb-6'>
+            <CardContent className='space-y-3'>
+              <div className='flex items-center justify-between'>
+                <h2 className='font-bold'>{service.name}</h2>
+
+                <p className='text-sm font-bold'>
+                  {Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL',
+                  }).format(Number(service.price))}
+                </p>
+              </div>
+
+              <div className='flex items-center justify-between'>
+                <h2 className='text-sm text-gray-400'>Data</h2>
+                <p className='text-sm'>
+                  {format(booking.date, "d 'de' MMMM", {
+                    locale,
+                  })}
+                </p>
+              </div>
+
+              <div className='flex items-center justify-between'>
+                <h2 className='text-sm text-gray-400'>Horário</h2>
+                <h2 className='text-sm'>
+                  {format(booking.date, 'HH:mm', { locale })}
+                </h2>
+              </div>
+
+              <div className='flex items-center justify-between'>
+                <h2 className='text-sm text-gray-400'>Barbearia</h2>
+                <h2 className='text-sm'>{barbershop.name}</h2>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className='space-y-3'>
+            {barbershop.phones.map((phone, index) => (
+              <PhoneItem key={index} phone={phone} />
+            ))}
+          </div>
         </div>
       </SheetContent>
     </Sheet>
