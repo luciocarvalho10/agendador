@@ -53,8 +53,14 @@ const Home = async () => {
         <h2 className='text-xl font-bold'>
           {session?.user ? `Olá ${session.user.name}!` : 'Olá'}
         </h2>
-        <p className='capitalize'>
-          {format(new Date(), "eeee, dd 'de' MMMM", { locale })}
+        <p>
+          <span className='capitalize'>
+            {format(new Date(), 'eee, dd ', { locale })}
+          </span>
+          de
+          <span className='capitalize'>
+            {format(new Date(), ' MMMM', { locale })}
+          </span>
         </p>
 
         <div className='mt-6'>
