@@ -41,7 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/generated/prisma
+/prisma/generated/prisma
 
 # editor and local-tooling files that should not be committed
 .vscode/

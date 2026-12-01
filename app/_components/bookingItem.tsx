@@ -94,7 +94,7 @@ const BookingItem = async ({ booking }: BookingItemProps) => {
             </CardContent>
           </Card>
         </div>
-        {/* TODO Continuar aula 11 42m */}
+        {/* TODO Continuar aula 11 49m */}
         <div className='mx-4 mt-6'>
           <Badge
             className='w-fit'
