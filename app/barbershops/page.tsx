@@ -1,44 +1,17 @@
-import BarbershopItem from '../_components/barbershopItem';
-import Header from '../_components/header';
-import SectionName from '../_components/sectionName';
-import SearchBar from '../_components/serachBar';
-import { db } from '../_lib/prisma';
+import BarbershopItem from '@/app/_components/barbershopItem';
+import Header from '@/app/_components/header';
+import SearchBar from '@/app/_components/searchBar';
+import SectionName from '@/app/_components/sectionName';
+import {
+  barbershopSearchWhere,
+  parseBarbershopSearch,
+} from '@/app/_lib/barbershopSearch';
+import { db } from '@/app/_lib/prisma';
 
-interface BarbershopsPageProps {
-  searchParams: {
-    // search?: string;
-    title?: string;
-    service?: string;
-  };
-}
-
-const BarbershopsPage = async ({ searchParams }: BarbershopsPageProps) => {
-  const { title, service } = await searchParams;
+const BarbershopsPage = async ({ searchParams }: PageProps<'/barbershops'>) => {
+  const search = parseBarbershopSearch(await searchParams);
   const barbershops = await db.barbershop.findMany({
-    where: {
-      OR: [
-        title
-          ? {
-              name: {
-                contains: title,
-                mode: 'insensitive',
-              },
-            }
-          : {},
-        service
-          ? {
-              services: {
-                some: {
-                  name: {
-                    contains: service,
-                    mode: 'insensitive',
-                  },
-                },
-              },
-            }
-          : {},
-      ],
-    },
+    where: barbershopSearchWhere(search),
   });
 
   return (
@@ -48,7 +21,9 @@ const BarbershopsPage = async ({ searchParams }: BarbershopsPageProps) => {
         <SearchBar />
       </div>
       <div className='px-5'>
-        <SectionName title={`Resultados para "${title || service}"`} />
+        <SectionName
+          title={`Resultados para "${search.title || search.service}"`}
+        />
 
         <div className='grid grid-cols-2 gap-4'>
           {barbershops.map(barbershop => (

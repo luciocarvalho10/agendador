@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
+import { barbershopSearchHref } from '../_lib/barbershopSearch';
 import { Button } from './ui/button';
 import { Field, FieldError } from './ui/field';
 import { Input } from './ui/input';
@@ -25,7 +26,7 @@ const SearchBar = () => {
   const router = useRouter();
 
   const handleSubmit = ({ title }: z.infer<typeof formSchema>) => {
-    router.push(`/barbershops?title=${title}`);
+    router.push(barbershopSearchHref({ title }));
   };
 
   return (
