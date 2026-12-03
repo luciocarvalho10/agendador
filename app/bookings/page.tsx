@@ -1,56 +1,23 @@
 import { notFound } from 'next/navigation';
-import { getServerSession } from 'next-auth';
 
 import BookingItem from '../_components/bookingItem';
 import Header from '../_components/header';
 import SectionName from '../_components/sectionName';
-import { authOptions } from '../_lib/auth';
-import { db } from '../_lib/prisma';
+import { getSessionUser } from '../_lib/auth';
+import { getConcludedBookings, getConfirmedBookings } from '../_lib/bookings';
 
 const Bookings = async () => {
-  const session = await getServerSession(authOptions);
+  const user = await getSessionUser();
 
-  if (!session) {
+  if (!user) {
     // TODO MOSTRAR POP-UP DE LOGIN
-    return notFound();
+    notFound();
   }
 
-  const confirmedBookings = await db.booking.findMany({
-    where: {
-      userId: session.user?.id,
-      date: {
-        gte: new Date(),
-      },
-    },
-    include: {
-      service: {
-        include: {
-          barbershop: true,
-        },
-      },
-    },
-    orderBy: {
-      date: 'asc',
-    },
-  });
-  const concludedBookings = await db.booking.findMany({
-    where: {
-      userId: session.user?.id,
-      date: {
-        lt: new Date(),
-      },
-    },
-    include: {
-      service: {
-        include: {
-          barbershop: true,
-        },
-      },
-    },
-    orderBy: {
-      date: 'desc',
-    },
-  });
+  const [confirmedBookings, concludedBookings] = await Promise.all([
+    getConfirmedBookings(user.id),
+    getConcludedBookings(user.id),
+  ]);
 
   return (
     <>

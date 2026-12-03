@@ -1,11 +1,8 @@
-import { format, isFuture } from 'date-fns';
-import { ptBR as locale } from 'date-fns/locale';
 import Image from 'next/image';
 
-import { Prisma } from '@/prisma/generated/prisma/client';
-
-import servicePriceDecimalToNumber from '../_lib/servicePriceDecimalToNumber';
-import BookingSheet from './bookingSheet';
+import { BookingWithDetails, isBookingConfirmed } from '../_lib/bookings';
+import { formatDate } from '../_lib/format';
+import BookingSummary from './bookingSummary';
 import PhoneItem from './phoneItem';
 import { Avatar, AvatarImage } from './ui/avatar';
 import { Badge } from './ui/badge';
@@ -18,27 +15,16 @@ import {
   SheetTrigger,
 } from './ui/sheet';
 
-interface BookingItemProps {
-  booking: Prisma.BookingGetPayload<{
-    include: {
-      service: {
-        include: {
-          barbershop: true;
-        };
-      };
-    };
-  }>;
-}
+const StatusBadge = ({ confirmed }: { confirmed: boolean }) => (
+  <Badge className='w-fit' variant={confirmed ? 'default' : 'secondary'}>
+    {confirmed ? 'Confirmado' : 'Finalizado'}
+  </Badge>
+);
 
-const BookingItem = async ({ booking }: BookingItemProps) => {
-  const { barbershop, ...service } = {
-    ...booking.service,
-    ...servicePriceDecimalToNumber(booking.service),
-  };
-  const isConfirmed = isFuture(booking.date);
-
-  const formatedDate = (type: string) => format(booking.date, type, { locale });
-  const newBooking = { ...service, ...booking };
+const BookingItem = ({ booking }: { booking: BookingWithDetails }) => {
+  const { service } = booking;
+  const { barbershop } = service;
+  const confirmed = isBookingConfirmed(booking);
 
   return (
     <Sheet>
@@ -46,25 +32,21 @@ const BookingItem = async ({ booking }: BookingItemProps) => {
         <Card>
           <CardContent className='flex justify-between'>
             <div className='flex flex-col gap-2 py-5'>
-              <Badge
-                className='w-fit'
-                variant={isConfirmed ? 'default' : 'secondary'}>
-                {isConfirmed ? 'Confirmado' : 'Finalizado'}
-              </Badge>
-              <h3 className='font-semibold'>{service?.name}</h3>
+              <StatusBadge confirmed={confirmed} />
+              <h3 className='font-semibold'>{service.name}</h3>
 
               <div className='flex items-center gap-2'>
                 <Avatar className='h-6 w-6'>
                   <AvatarImage src={barbershop.imageUrl} />
                 </Avatar>
-                <p className='text-sm'>{barbershop?.name}</p>
+                <p className='text-sm'>{barbershop.name}</p>
               </div>
             </div>
 
             <div className='flex flex-col items-center justify-center border-l-2 border-solid px-5 capitalize'>
-              <p className='text-sm'>{formatedDate('MMMM')}</p>
-              <p className='text-2xl'>{formatedDate('dd')}</p>
-              <p className='text-sm'>{formatedDate('HH:mm')}</p>
+              <p className='text-sm'>{formatDate(booking.date, 'MMMM')}</p>
+              <p className='text-2xl'>{formatDate(booking.date, 'dd')}</p>
+              <p className='text-sm'>{formatDate(booking.date, 'HH:mm')}</p>
             </div>
           </CardContent>
         </Card>
@@ -96,47 +78,15 @@ const BookingItem = async ({ booking }: BookingItemProps) => {
         </div>
         {/* TODO Continuar aula 11 49m */}
         <div className='mx-4 mt-6'>
-          <Badge
-            className='w-fit'
-            variant={isConfirmed ? 'default' : 'secondary'}>
-            {isConfirmed ? 'Confirmado' : 'Finalizado'}
-          </Badge>
+          <StatusBadge confirmed={confirmed} />
 
-          <Card className='mt-3 mb-6'>
-            <CardContent className='space-y-3'>
-              <div className='flex items-center justify-between'>
-                <h2 className='font-bold'>{service.name}</h2>
-
-                <p className='text-sm font-bold'>
-                  {Intl.NumberFormat('pt-BR', {
-                    style: 'currency',
-                    currency: 'BRL',
-                  }).format(Number(service.price))}
-                </p>
-              </div>
-
-              <div className='flex items-center justify-between'>
-                <h2 className='text-sm text-gray-400'>Data</h2>
-                <p className='text-sm'>
-                  {format(booking.date, "d 'de' MMMM", {
-                    locale,
-                  })}
-                </p>
-              </div>
-
-              <div className='flex items-center justify-between'>
-                <h2 className='text-sm text-gray-400'>Horário</h2>
-                <h2 className='text-sm'>
-                  {format(booking.date, 'HH:mm', { locale })}
-                </h2>
-              </div>
-
-              <div className='flex items-center justify-between'>
-                <h2 className='text-sm text-gray-400'>Barbearia</h2>
-                <h2 className='text-sm'>{barbershop.name}</h2>
-              </div>
-            </CardContent>
-          </Card>
+          <BookingSummary
+            className='mt-3 mb-6'
+            serviceName={service.name}
+            price={service.price.toNumber()}
+            date={booking.date}
+            barbershopName={barbershop.name}
+          />
 
           <div className='space-y-3'>
             {barbershop.phones.map((phone, index) => (

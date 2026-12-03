@@ -5,4 +5,6 @@ const servicePriceDecimalToNumber = (service: BarbershopService) => ({
   price: service.price.toNumber(),
 });
 
+export type SerializedService = ReturnType<typeof servicePriceDecimalToNumber>;
+
 export default servicePriceDecimalToNumber;

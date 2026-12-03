@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, MapPinIcon, MenuIcon, StarIcon } from 'lucide-react';
+import { ChevronLeftIcon, MapPinIcon, StarIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -7,34 +7,18 @@ import PhoneItem from '@/app/_components/phoneItem';
 import ServiceItem from '@/app/_components/serviceItem';
 import SidebarSheet from '@/app/_components/sidebarSheet';
 import { Button } from '@/app/_components/ui/button';
-import { Sheet, SheetTrigger } from '@/app/_components/ui/sheet';
 import { db } from '@/app/_lib/prisma';
 import servicePriceDecimalToNumber from '@/app/_lib/servicePriceDecimalToNumber';
 
-interface BarbarshopPageProps {
-  params: {
-    id: string;
-  };
-}
-
-const BarbarshopPage = async ({ params }: BarbarshopPageProps) => {
+const BarbershopPage = async ({ params }: PageProps<'/barbershops/[id]'>) => {
   const { id } = await params;
-  const barbershop = await db.barbershop
-    .findUnique({
-      where: { id },
-      include: { services: true },
-    })
-    .then(barbershop => {
-      if (!barbershop) return;
-
-      return {
-        ...barbershop,
-        services: barbershop.services.map(servicePriceDecimalToNumber),
-      };
-    });
+  const barbershop = await db.barbershop.findUnique({
+    where: { id },
+    include: { services: true },
+  });
 
   if (!barbershop) {
-    return notFound();
+    notFound();
   }
 
   return (
@@ -59,19 +43,7 @@ const BarbarshopPage = async ({ params }: BarbarshopPageProps) => {
             </Link>
           }></Button>
 
-        <Sheet>
-          <SheetTrigger
-            nativeButton={true}
-            render={
-              <Button
-                size='icon'
-                variant='outline'
-                className='absolute top-4 right-4'></Button>
-            }>
-            <MenuIcon />
-          </SheetTrigger>
-          <SidebarSheet />
-        </Sheet>
+        <SidebarSheet className='absolute top-4 right-4' />
       </div>
 
       <div className='border-b border-solid p-5'>
@@ -95,27 +67,23 @@ const BarbarshopPage = async ({ params }: BarbarshopPageProps) => {
       <div className='space-y-3 border-b border-solid p-5'>
         <h2 className='text-xs font-bold text-gray-400 uppercase'>Serviços</h2>
         <div className='space-y-3'>
-          {barbershop.services?.map(service => {
-            return (
-              <ServiceItem
-                key={service.id}
-                service={service}
-                barbershop={barbershop}
-              />
-            );
-          })}
+          {barbershop.services.map(service => (
+            <ServiceItem
+              key={service.id}
+              service={servicePriceDecimalToNumber(service)}
+              barbershopName={barbershop.name}
+            />
+          ))}
         </div>
       </div>
 
       <div className='space-y-3 p-5'>
         {barbershop.phones.map((phone, index) => (
-          <div className='flex justify-between' key={`${index}-${phone}`}>
-            <PhoneItem phone={phone} />
-          </div>
+          <PhoneItem key={index} phone={phone} />
         ))}
       </div>
     </div>
   );
 };
 
-export default BarbarshopPage;
+export default BarbershopPage;
