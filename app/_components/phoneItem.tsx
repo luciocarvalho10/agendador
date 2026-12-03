@@ -10,10 +10,11 @@ interface PhoneItemProps {
 }
 
 const PhoneItem = ({ phone }: PhoneItemProps) => {
-  const handleCopyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success('Telefone copaido com sucesso!');
-  };
+  const handleCopyToClipboard = () =>
+    navigator.clipboard
+      .writeText(phone)
+      .then(() => toast.success('Telefone copiado com sucesso!'))
+      .catch(() => toast.error('Não foi possível copiar o telefone.'));
 
   return (
     <div className='flex justify-between'>
@@ -22,7 +23,7 @@ const PhoneItem = ({ phone }: PhoneItemProps) => {
         <div className='text-sm'>{phone}</div>
       </div>
 
-      <Button variant='outline' onClick={() => handleCopyToClipboard(phone)}>
+      <Button variant='outline' onClick={handleCopyToClipboard}>
         Copiar
       </Button>
     </div>
