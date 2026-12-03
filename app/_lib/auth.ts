@@ -1,9 +1,15 @@
 import { PrismaAdapter } from '@auth/prisma-adapter';
-import { AuthOptions } from 'next-auth';
+import { AuthOptions, DefaultSession, getServerSession } from 'next-auth';
 import { Adapter } from 'next-auth/adapters';
 import GoogleProvider from 'next-auth/providers/google';
 
 import { db } from './prisma';
+
+declare module 'next-auth' {
+  interface Session {
+    user: DefaultSession['user'] & { id: string };
+  }
+}
 
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(db) as Adapter,
@@ -14,15 +20,12 @@ export const authOptions: AuthOptions = {
     }),
   ],
   callbacks: {
-    async session({ session, user }) {
-      const newUser = {
-        ...session.user,
-        id: user.id,
-      };
-
-      session.user = { ...newUser };
-
-      return session;
-    },
+    session: ({ session, user }) => ({
+      ...session,
+      user: { ...session.user, id: user.id },
+    }),
   },
 };
+
+export const getSessionUser = async () =>
+  (await getServerSession(authOptions))?.user ?? null;
