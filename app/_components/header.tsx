@@ -1,30 +1,19 @@
-import { MenuIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import SidebarSheet from './sidebarSheet';
 import { Card, CardContent } from './ui/card';
-import { Sheet, SheetTrigger } from './ui/sheet';
 
-const Header = () => {
-  return (
-    <Card>
-      <CardContent className='flex flex-row items-center justify-between p-5'>
-        <Link href='/'>
-          <Image src='/logo.png' alt='Agendador' height={18} width={120} />
-        </Link>
+const Header = () => (
+  <Card>
+    <CardContent className='flex flex-row items-center justify-between p-5'>
+      <Link href='/'>
+        <Image src='/logo.png' alt='Agendador' height={18} width={120} />
+      </Link>
 
-        <Sheet>
-          <SheetTrigger
-            nativeButton={false}
-            className='size-8 rounded-lg border-4'
-            render={<MenuIcon />}
-          />
-          <SidebarSheet />
-        </Sheet>
-      </CardContent>
-    </Card>
-  );
-};
+      <SidebarSheet />
+    </CardContent>
+  </Card>
+);
 
 export default Header;
