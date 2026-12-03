@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from 'cn';
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -15,6 +14,7 @@ import {
 } from 'react-day-picker';
 
 import { Button, buttonVariants } from '@/app/_components/ui/button';
+import { cn } from '@/app/_lib/utils';
 
 function Calendar({
   className,
