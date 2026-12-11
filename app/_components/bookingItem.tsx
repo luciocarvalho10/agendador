@@ -1,15 +1,25 @@
-import Image from 'next/image';
+'use client';
 
-import { BookingWithDetails, isBookingConfirmed } from '../_lib/bookings';
+import Image from 'next/image';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+import { deleteBooking } from '../_actions/deleteBooking';
+import type { BookingWithDetails } from '../_lib/bookings';
+import { isBookingConfirmed } from '../_lib/bookingStatus';
 import { formatDate } from '../_lib/format';
+import BookingItemSheetCancel from './bookingItemSheetCancel';
 import BookingSummary from './bookingSummary';
 import PhoneItem from './phoneItem';
 import { Avatar, AvatarImage } from './ui/avatar';
 import { Badge } from './ui/badge';
+import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -22,12 +32,24 @@ const StatusBadge = ({ confirmed }: { confirmed: boolean }) => (
 );
 
 const BookingItem = ({ booking }: { booking: BookingWithDetails }) => {
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const { service } = booking;
   const { barbershop } = service;
+
   const confirmed = isBookingConfirmed(booking);
+  const handleCancelBooking = async () => {
+    try {
+      await deleteBooking(booking.id);
+      toast.success('Reserva cancelada com sucesso!');
+    } catch (error) {
+      console.log(error);
+      toast.error('Erro ao cancelar reserva! Tente novamente!');
+    }
+  };
+  const handleSheetOpenChange = (isOpen: boolean) => setIsSheetOpen(isOpen);
 
   return (
-    <Sheet>
+    <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
       <SheetTrigger className='w-full'>
         <Card>
           <CardContent className='flex justify-between'>
@@ -76,14 +98,14 @@ const BookingItem = ({ booking }: { booking: BookingWithDetails }) => {
             </CardContent>
           </Card>
         </div>
-        {/* TODO Continuar aula 11 49m */}
+
         <div className='mx-4 mt-6'>
           <StatusBadge confirmed={confirmed} />
 
           <BookingSummary
             className='mt-3 mb-6'
             serviceName={service.name}
-            price={service.price.toNumber()}
+            price={service.price}
             date={booking.date}
             barbershopName={barbershop.name}
           />
@@ -94,6 +116,24 @@ const BookingItem = ({ booking }: { booking: BookingWithDetails }) => {
             ))}
           </div>
         </div>
+
+        <SheetFooter className='mt-6'>
+          <div className='flex items-center gap-3'>
+            <SheetClose
+              nativeButton
+              render={
+                <Button variant='outline' className='flex-1'>
+                  Voltar
+                </Button>
+              }
+            />
+            {confirmed && (
+              <BookingItemSheetCancel
+                handleCancelBooking={handleCancelBooking}
+              />
+            )}
+          </div>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

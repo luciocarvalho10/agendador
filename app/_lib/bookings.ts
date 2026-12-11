@@ -6,23 +6,32 @@ const bookingDetails = {
   service: { include: { barbershop: true } },
 } satisfies Prisma.BookingInclude;
 
-export type BookingWithDetails = Prisma.BookingGetPayload<{
+type BookingWithDecimalPrice = Prisma.BookingGetPayload<{
   include: typeof bookingDetails;
 }>;
 
-export const isBookingConfirmed = (booking: { date: Date }) =>
-  booking.date >= new Date();
+// Decimal não atravessa a fronteira Server → Client; converte o preço para number.
+const serializeBooking = (booking: BookingWithDecimalPrice) => ({
+  ...booking,
+  service: { ...booking.service, price: booking.service.price.toNumber() },
+});
 
-export const getConfirmedBookings = (userId: string) =>
-  db.booking.findMany({
+export type BookingWithDetails = ReturnType<typeof serializeBooking>;
+
+export const getConfirmedBookings = async (userId: string) => {
+  const bookings = await db.booking.findMany({
     where: { userId, date: { gte: new Date() } },
     include: bookingDetails,
     orderBy: { date: 'asc' },
   });
+  return bookings.map(serializeBooking);
+};
 
-export const getConcludedBookings = (userId: string) =>
-  db.booking.findMany({
+export const getConcludedBookings = async (userId: string) => {
+  const bookings = await db.booking.findMany({
     where: { userId, date: { lt: new Date() } },
     include: bookingDetails,
     orderBy: { date: 'desc' },
   });
+  return bookings.map(serializeBooking);
+};
