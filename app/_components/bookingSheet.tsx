@@ -1,6 +1,6 @@
 'use client';
 
-import { addDays, set } from 'date-fns';
+import { addDays, isFuture, set } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -39,13 +39,6 @@ const TIME_LIST = [
   '19:00',
   '19:30',
   '20:00',
-  '20:30',
-  '21:00',
-  '21:30',
-  '22:00',
-  '22:30',
-  '23:00',
-  '23:30',
 ];
 
 const atTime = (day: Date, time: string) => {
@@ -53,9 +46,11 @@ const atTime = (day: Date, time: string) => {
   return set(day, { hours, minutes, seconds: 0, milliseconds: 0 });
 };
 
-const freeTimes = (bookings: { date: Date }[]) =>
+// Esconde horários já passados (relevante quando o dia selecionado é hoje) e os já reservados.
+const freeTimes = (day: Date, bookings: { date: Date }[]) =>
   TIME_LIST.filter(
     time =>
+      isFuture(atTime(day, time)) &&
       !bookings.some(booking => formatDate(booking.date, 'HH:mm') === time),
   );
 
@@ -92,20 +87,25 @@ const BookingSheet = ({
     if (!selectedDay) return;
 
     let stale = false;
-    getDayBookings(selectedDay).then(bookings => {
+    getDayBookings({
+      barbershopId: service.barbershopId,
+      date: selectedDay,
+    }).then(bookings => {
       if (!stale) setDayBookings(bookings);
     });
 
     return () => {
       stale = true;
     };
-  }, [selectedDay]);
+  }, [selectedDay, service.barbershopId]);
 
   const handleDaySelect = (day: Date | undefined) => {
     setSelectedDay(day);
     setSelectedTime(undefined);
     setDayBookings([]);
   };
+
+  const availableTimes = selectedDay ? freeTimes(selectedDay, dayBookings) : [];
 
   const selectedDate =
     selectedDay && selectedTime && atTime(selectedDay, selectedTime);
@@ -135,22 +135,28 @@ const BookingSheet = ({
           locale={locale}
           selected={selectedDay}
           onSelect={handleDaySelect}
-          disabled={{ before: addDays(new Date(), 1) }}
+          disabled={{ before: addDays(new Date(), 0) }}
           styles={calendarStyles}
         />
       </div>
 
       {selectedDay && (
         <div className='flex scrollbar-none gap-3 overflow-x-auto border-b border-solid p-5'>
-          {freeTimes(dayBookings).map(time => (
-            <Button
-              key={time}
-              variant={selectedTime === time ? 'default' : 'outline'}
-              className='rounded-full'
-              onClick={() => setSelectedTime(time)}>
-              {time}
-            </Button>
-          ))}
+          {availableTimes.length > 0 ? (
+            availableTimes.map(time => (
+              <Button
+                key={time}
+                variant={selectedTime === time ? 'default' : 'outline'}
+                className='rounded-full'
+                onClick={() => setSelectedTime(time)}>
+                {time}
+              </Button>
+            ))
+          ) : (
+            <p className='w-full text-center text-sm text-gray-400'>
+              Nenhum horário disponível para este dia.
+            </p>
+          )}
         </div>
       )}
 
