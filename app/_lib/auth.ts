@@ -13,6 +13,7 @@ declare module 'next-auth' {
 
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(db) as Adapter,
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID as string,
